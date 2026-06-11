@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────
+#  GitHub Pages 배포 — https://wonseop-kdn.github.io/flatland/
+#  feature 브랜치에 푸시될 때마다 빌드해서 gh-pages 브랜치로 발행한다.
+#  (저장소 Settings > Pages > Source 를 "Deploy from a branch:
+#   gh-pages / (root)" 로 한 번만 설정해두면 된다)
+# ─────────────────────────────────────────────────────────────
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - claude/youthful-einstein-dlib5w
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          # Supabase 키가 저장소 Secrets 에 등록돼 있으면 빌드에 주입된다.
+          # (anon 키는 공개되어도 안전. 미설정 시 골격만 배포됨)
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: SPA fallback (404 -> index)
+        run: cp dist/index.html dist/404.html
+
+      - name: Disable Jekyll
+        run: touch dist/.nojekyll
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages

@@ -41,6 +41,22 @@ npm run preview
 > `.env`가 비어 있어도 앱은 뜨며, 화면 상단에 설정 안내 배너가 표시됩니다.
 > (1단계 골격 확인용)
 
+## 배포 (GitHub Pages)
+
+`https://wonseop-kdn.github.io/flatland/` 로 배포됩니다.
+
+- `claude/youthful-einstein-dlib5w` 브랜치에 푸시되면
+  `.github/workflows/deploy.yml` 이 빌드 후 `gh-pages` 브랜치로 발행합니다.
+- **최초 1회 설정**: 저장소 **Settings → Pages → Source** 를
+  **`Deploy from a branch` → `gh-pages` / `(root)`** 로 지정하세요.
+- (선택) Supabase 키를 실제로 붙이려면 저장소
+  **Settings → Secrets and variables → Actions** 에
+  `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 를 등록하세요.
+  미등록 시에도 골격은 정상 배포됩니다.
+
+> Vite `base` 가 프로덕션에서 `/flatland/` 로 설정되어 있고,
+> SPA 딥링크를 위해 `404.html` 폴백을 생성합니다.
+
 ## 진행 단계
 
 - [x] **1단계** — 프로젝트 셋업 · Supabase 연결 · 디자인 시스템 · 홈 골격
